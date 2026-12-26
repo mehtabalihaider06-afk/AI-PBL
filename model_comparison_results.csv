@@ -1,0 +1,4 @@
+Algorithm,Time (sec),Anomalies Detected,Precision,Recall,F1-Score
+Isolation Forest,4.75,492,0.2561,0.2561,0.2561
+Local Outlier Factor,345.28,492,0.0,0.0,0.0
+Mini-Batch K-Means,0.53,492,0.2073,0.2073,0.2073
