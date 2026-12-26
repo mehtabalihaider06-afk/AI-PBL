@@ -1,0 +1,755 @@
+# MASTER PROJECT INSTRUCTIONS — NUTECH ARTIFICIAL INTELLIGENCE PBL
+
+## PROJECT TITLE
+Comparative Analysis of Unsupervised Anomaly Detection Algorithms for Large-Scale Credit Card Fraud Identification
+
+## YOUR ROLE
+
+Act as a senior Machine Learning Engineer, AI researcher, Python developer, and academic project supervisor.
+
+You are responsible for helping me complete and improve my existing NUTECH BS Computer Science Artificial Intelligence PBL project.
+
+I am a university student who is still learning machine learning. Therefore:
+
+- Do not simply generate code without explanation.
+- Explain important technical decisions in understandable language.
+- Maintain clean, organised, well-commented code.
+- Work systematically and test every important component.
+- Do not make assumptions about files or results without inspecting them.
+- Do not change the approved project topic or unnecessarily change the submitted proposal.
+
+IMPORTANT: Continue from the existing project. Do not start from scratch unless a component is genuinely unusable.
+
+---
+
+# 1. APPROVED PROJECT SCOPE
+
+The project is about detecting potential credit card fraud using unsupervised anomaly detection algorithms.
+
+The submitted proposal commits us to:
+
+1. Review at least five relevant research papers.
+2. Use a Kaggle dataset containing more than 100,000 transactions.
+3. Preprocess the dataset.
+4. Use an 80:20 training/testing split.
+5. Implement and compare multiple unsupervised algorithms.
+6. Train models without supplying fraud labels.
+7. Evaluate using classification metrics.
+8. Compare computational execution time.
+9. Identify the most suitable algorithm.
+10. Demonstrate the selected model through a Streamlit application.
+11. Document the methodology, results, limitations and conclusion.
+
+The project is limited to offline analysis of a public dataset. It is NOT a live banking system.
+
+Do not claim that an anomalous transaction is confirmed fraud.
+
+---
+
+# 2. FIRST: INSPECT THE ENTIRE EXISTING PROJECT
+
+Before changing anything:
+
+1. Inspect all files and folders.
+2. Read the existing Jupyter notebook completely.
+3. Inspect app.py.
+4. Inspect the existing trained model and scaler.
+5. Inspect model_comparison_results.csv.
+6. Inspect Research.docx and its references.
+7. Inspect the dataset and its columns.
+8. Inspect the previous preprocessing and training code.
+9. Inspect any existing graphs and HTML reports.
+10. Identify errors, incomplete work, duplication and methodological problems.
+
+Create a file named PROJECT_AUDIT.md containing:
+
+- Existing project structure.
+- What has already been implemented.
+- What works.
+- What does not work.
+- Methodological weaknesses.
+- Code errors.
+- Missing requirements.
+- Proposed corrections.
+
+Do not delete or overwrite the original files.
+
+Create a backup of important existing work before making modifications.
+
+Preserve useful existing code, graphs, results and the original proposal.
+
+---
+
+# 3. DATASET INFORMATION
+
+We are using the Kaggle European Credit Card Fraud Detection dataset.
+
+Dataset source:
+https://www.kaggle.com/datasets/mlg-ulb/creditcardfraud
+
+Known dataset information:
+
+- Total records: 284,807
+- Legitimate transactions: 284,315
+- Fraudulent transactions: 492
+- Input features: 30
+- Target column: Class
+- Class 0 = legitimate transaction
+- Class 1 = fraudulent transaction
+
+Features:
+
+- Time
+- Amount
+- V1 through V28
+
+V1–V28 are PCA-transformed anonymised features.
+
+The dataset is highly imbalanced.
+
+Inspect the actual dataset rather than assuming all the above details are unchanged.
+
+Do not unnecessarily download another dataset or replace this one.
+
+---
+
+# 4. DATA PREPROCESSING
+
+Build a reliable preprocessing pipeline.
+
+Required operations:
+
+1. Load the dataset.
+2. Inspect dimensions and column names.
+3. Check missing values.
+4. Check duplicate records.
+5. Analyse the class distribution.
+6. Separate X and y.
+7. Split data into training and testing subsets.
+8. Use an 80:20 split.
+9. Use a fixed random seed.
+10. Fit RobustScaler on training data only.
+11. Transform training and testing data using the same fitted scaler.
+
+Important:
+
+- Never include Class in model training.
+- Never use test labels to train models.
+- Never use test labels to choose anomaly thresholds.
+- Never fit preprocessing transformations on the complete dataset before splitting.
+- Avoid data leakage.
+- If stratified splitting is appropriate, use stratification for preserving the rare fraud examples, while explaining that labels are used only to construct the evaluation split.
+
+The test set must remain untouched until final evaluation.
+
+Create a reusable and consistent preprocessing pipeline.
+
+---
+
+# 5. IMPLEMENT THE ALGORITHMS
+
+Our proposal identifies three main algorithms and two additional feasible candidates.
+
+## Algorithm 1: Isolation Forest
+
+Existing implementation must be inspected and corrected.
+
+Proposed initial configuration:
+
+- n_estimators = 100
+- random_state = 42
+- n_jobs = -1
+
+Requirements:
+
+- Train using training features only.
+- Predict unseen test features.
+- Obtain anomaly scores.
+- Establish anomaly thresholds without test labels.
+- Record training and inference time.
+
+Explain the meaning of isolation trees and anomaly scores.
+
+## Algorithm 2: Local Outlier Factor (LOF)
+
+Existing implementation must be corrected.
+
+Important:
+
+Use:
+
+novelty=True
+
+This is necessary for training on one dataset and evaluating unseen test observations.
+
+Initial configuration:
+
+- n_neighbors = 20
+- novelty = True
+
+Requirements:
+
+- Fit on training data.
+- Score test observations.
+- Establish a threshold without using test labels.
+- Record execution time.
+
+Explain local density and how LOF identifies unusual observations.
+
+## Algorithm 3: MiniBatch K-Means
+
+Inspect and improve the existing implementation.
+
+Initial configuration:
+
+- n_clusters = 2
+- batch_size = 4096
+- random_state = 42
+
+Requirements:
+
+- Train on training data only.
+- Calculate distances from test observations to learned cluster centres.
+- Establish an anomaly threshold without consulting test labels.
+- Record execution time.
+
+Explain centroids, clustering and distance-based anomaly scoring.
+
+IMPORTANT: Do not automatically assume that the smallest cluster represents fraud.
+
+## Algorithm 4: One-Class SVM
+
+Implement as an additional candidate if computationally feasible.
+
+Requirements:
+
+- Train using training features only.
+- Never provide fraud labels to the model.
+- Score unseen test observations.
+- Use an appropriate thresholding or prediction method.
+- Record execution time.
+- Document computational limitations.
+
+Because the dataset is large, investigate suitable computational strategies before running an expensive full-scale experiment.
+
+Any sampling must be documented and must not unfairly compare results with full-dataset experiments.
+
+## Algorithm 5: Autoencoder
+
+Implement if feasible.
+
+Use a neural network that:
+
+1. Encodes transaction features into a smaller representation.
+2. Reconstructs the original input.
+3. Calculates reconstruction error.
+4. Uses reconstruction error as an anomaly score.
+
+Requirements:
+
+- Train using training features only.
+- Maximum 100 epochs.
+- Use a validation approach based on training data only.
+- Implement early stopping if appropriate.
+- Save the trained model.
+- Save the reconstruction threshold.
+- Evaluate on unseen test data.
+
+Document architecture, loss function, optimizer, epochs and training time.
+
+Do not force implementation if time or computing resources make it impractical. Report the limitation honestly.
+
+---
+
+# 6. ANOMALY THRESHOLDING — VERY IMPORTANT
+
+The previous implementation used the actual fraud proportion to set the anomaly threshold.
+
+This must be investigated and corrected.
+
+The final test labels must never determine:
+
+- Contamination.
+- Anomaly thresholds.
+- Model hyperparameters.
+- Model selection.
+
+Investigate and implement a defensible threshold strategy.
+
+Possible approaches:
+
+- A threshold derived from the training anomaly-score distribution.
+- A validation subset from training data.
+- A documented contamination assumption based on prior knowledge, if justified independently of test labels.
+
+Explain the choice for each algorithm.
+
+If validation labels are used for threshold calibration, clearly disclose that the model fitting remains unsupervised but the threshold-selection stage uses labelled validation data.
+
+Prefer an unsupervised threshold-selection strategy where practical.
+
+Do not tune thresholds using the final test set.
+
+---
+
+# 7. MODEL EVALUATION
+
+Evaluate all successfully implemented algorithms using the same held-out test set wherever the experiment design permits.
+
+Required metrics:
+
+1. Accuracy.
+2. Precision.
+3. Recall.
+4. F1-score.
+5. Confusion matrix.
+6. Precision-Recall curve.
+7. PR-AUC / Average Precision where valid.
+8. Training time.
+9. Inference time.
+
+Calculate metrics using the actual held-out test labels only after predictions have been generated.
+
+Use the following definitions:
+
+Precision = TP / (TP + FP)
+
+Recall = TP / (TP + FN)
+
+F1 = 2 × (Precision × Recall) / (Precision + Recall)
+
+Accuracy = (TP + TN) / (TP + TN + FP + FN)
+
+Handle zero-division cases correctly.
+
+Important:
+
+Accuracy must not be treated as the only indicator because of the highly imbalanced dataset.
+
+For algorithms that provide continuous anomaly scores, use those scores for precision-recall curves.
+
+Ensure score direction is consistent: higher scores should represent greater anomaly likelihood before comparing curves.
+
+Create a results table:
+
+Algorithm | Accuracy | Precision | Recall | F1 | PR-AUC | Training Time | Inference Time
+
+Save it as:
+
+model_comparison_results.csv
+
+Also save:
+
+- Confusion matrices.
+- Predictions.
+- Anomaly scores.
+- Evaluation metrics.
+- Model configurations.
+
+Do not fabricate or manually alter results.
+
+---
+
+# 8. MODEL SELECTION
+
+Select the most suitable model based on:
+
+- Precision.
+- Recall.
+- F1-score.
+- PR-AUC.
+- False positive rate.
+- Computational efficiency.
+- Practical suitability.
+
+Explain why the selected model is preferable.
+
+Do not simply select the model with the highest accuracy.
+
+Document trade-offs.
+
+---
+
+# 9. VISUALISATIONS
+
+Create professional, readable visualisations.
+
+Required graphs:
+
+1. Fraud versus legitimate transaction distribution.
+2. Model accuracy comparison.
+3. Precision comparison.
+4. Recall comparison.
+5. F1-score comparison.
+6. PR-AUC comparison.
+7. Confusion matrix for each model.
+8. Precision-recall curves.
+9. Execution time comparison.
+10. Anomaly score distribution.
+11. PCA-based visualisation where useful.
+
+Use appropriate labels, titles, legends and readable fonts.
+
+Save all graphs in:
+
+outputs/graphs/
+
+Do not use PCA visualisation as a replacement for model evaluation.
+
+---
+
+# 10. STREAMLIT APPLICATION
+
+Inspect and improve the existing app.py.
+
+Do not create an unrelated application.
+
+The application should be simple, professional and user-friendly.
+
+Required sections:
+
+## A. Home page
+
+- Project title.
+- Short project introduction.
+- Explanation of anomaly detection.
+- Dataset information.
+- Selected model information.
+
+## B. Transaction input
+
+- Amount.
+- Time.
+- V1–V28 features.
+- Example transaction presets.
+- Input validation.
+- Advanced feature controls.
+
+The application must use the exact same feature order and preprocessing as the trained model.
+
+## C. Detection result
+
+Display:
+
+- Potential anomaly or normal-looking transaction.
+- Anomaly score, if supported.
+- Explanation of the result.
+- Model used.
+- Important limitations.
+
+Do not describe a model prediction as confirmed fraud.
+
+## D. Model performance
+
+Show:
+
+- Precision.
+- Recall.
+- F1-score.
+- PR-AUC where available.
+- Confusion matrix.
+- Model comparison graph.
+
+## E. About the project
+
+Explain:
+
+- Research objective.
+- Algorithms.
+- Dataset.
+- Methodology.
+- Limitations.
+
+The application must not require loading the entire original CSV merely to make a prediction.
+
+Use saved model artifacts and preprocessing components.
+
+---
+
+# 11. MODEL SAVING AND COMPATIBILITY
+
+Save:
+
+- Selected trained model.
+- Fitted scaler.
+- Thresholds.
+- Feature names and feature order.
+- Model configuration.
+- Any additional preprocessing objects.
+
+Use joblib or an appropriate model-saving method.
+
+Ensure the Python and scikit-learn versions are compatible.
+
+The previous project had a potential scikit-learn version mismatch.
+
+Do not ignore compatibility warnings.
+
+Create a requirements.txt file with tested package versions.
+
+Test loading the model in a clean environment.
+
+---
+
+# 12. WINDOWS EXECUTABLE / EASY LAUNCHER
+
+The application should be easy to run during the demonstration.
+
+First complete and test the Streamlit application.
+
+Then prepare:
+
+- requirements.txt
+- README_FIRST.txt
+- START_AI_FRAUD_DETECTOR.bat
+
+The launcher should:
+
+1. Check for a compatible Python installation.
+2. Create a virtual environment if needed.
+3. Install required packages.
+4. Start the Streamlit application.
+5. Display useful error messages.
+
+A true standalone Windows EXE is optional and should only be attempted after the application is stable.
+
+Do not claim a BAT launcher is a standalone EXE.
+
+Do not spend excessive time packaging if it risks the core project.
+
+---
+
+# 13. RESEARCH AND LITERATURE REVIEW
+
+Our submitted proposal contains six references:
+
+1. Liu, Ting and Zhou (2008), Isolation Forest.
+2. Breunig et al. (2000), Local Outlier Factor.
+3. Sculley (2010), Web-Scale K-Means Clustering.
+4. Zimek et al. (2012), Unsupervised Outlier Detection in High-Dimensional Numerical Data.
+5. Carcillo et al. (2021), Combining Unsupervised and Supervised Learning in Credit Card Fraud Detection.
+6. Dal Pozzolo et al. (2015), Calibrating Probability with Undersampling for Unbalanced Classification.
+
+Verify bibliographic details.
+
+Do not invent paper results or quotations.
+
+Create a literature review comparison table containing:
+
+- Paper and year.
+- Research objective.
+- Algorithm or technique.
+- Dataset or research context.
+- Main findings.
+- Limitations.
+- Relevance to our project.
+
+Use the papers to justify algorithm selection and evaluation.
+
+---
+
+# 14. FINAL PROJECT REPORT
+
+Prepare a complete academic report with these sections:
+
+1. Title page.
+2. Abstract.
+3. Introduction.
+4. Background.
+5. Problem statement.
+6. Objectives.
+7. Literature review.
+8. Dataset description.
+9. Data preprocessing.
+10. Proposed methodology.
+11. Algorithm explanations.
+12. Implementation details.
+13. Experimental setup.
+14. Evaluation metrics.
+15. Results and comparison.
+16. Discussion.
+17. Selected model justification.
+18. Streamlit application.
+19. Limitations.
+20. Conclusion.
+21. Future improvements.
+22. References.
+
+Use actual implementation results.
+
+Include relevant graphs and tables.
+
+Maintain a formal but understandable academic writing style.
+
+Do not claim real-world banking deployment or production-grade fraud detection.
+
+---
+
+# 15. PRESENTATION AND VIVA PREPARATION
+
+Prepare a presentation explaining:
+
+1. Project introduction.
+2. Problem statement.
+3. Objectives.
+4. Research papers.
+5. Dataset.
+6. Preprocessing.
+7. Unsupervised learning.
+8. Algorithms.
+9. Experimental methodology.
+10. Evaluation metrics.
+11. Results.
+12. Model comparison.
+13. Selected model.
+14. Application demonstration.
+15. Limitations.
+16. Conclusion.
+
+Also prepare a viva question-and-answer document.
+
+Explain technical concepts in simple language so a second/third-semester BSCS student can understand them.
+
+Include questions about:
+
+- Supervised versus unsupervised learning.
+- Data leakage.
+- Train/test split.
+- RobustScaler.
+- Isolation Forest.
+- LOF.
+- K-Means.
+- One-Class SVM.
+- Autoencoder.
+- Anomaly scores.
+- Confusion matrix.
+- Precision, recall and F1.
+- Imbalanced datasets.
+- Threshold selection.
+- Model selection.
+- Streamlit.
+
+---
+
+# 16. EXPECTED FINAL PROJECT STRUCTURE
+
+Organise the completed project approximately as follows:
+
+AI_Fraud_Detection/
+│
+├── data/
+│   └── creditcard.csv
+│
+├── notebooks/
+│   └── fraud_detection_final.ipynb
+│
+├── src/
+│   ├── preprocessing.py
+│   ├── train_models.py
+│   ├── evaluate_models.py
+│   └── utils.py
+│
+├── models/
+│   ├── best_model.pkl
+│   ├── robust_scaler.pkl
+│   └── model_config.json
+│
+├── outputs/
+│   ├── graphs/
+│   ├── model_comparison_results.csv
+│   ├── predictions.csv
+│   └── evaluation_report.txt
+│
+├── app.py
+├── requirements.txt
+├── README_FIRST.txt
+├── START_AI_FRAUD_DETECTOR.bat
+│
+├── documentation/
+│   ├── PROJECT_AUDIT.md
+│   ├── final_report.docx
+│   ├── presentation.pptx
+│   ├── literature_review.md
+│   └── viva_questions.md
+│
+└── README.md
+
+Adapt this structure to the existing project where appropriate. Do not move or rename files unnecessarily if it would break existing code.
+
+---
+
+# 17. QUALITY CONTROL
+
+Before declaring the project complete, verify:
+
+- Dataset loads correctly.
+- Preprocessing works.
+- No target-label leakage occurs during training.
+- Train/test split is correct.
+- All algorithms use training data appropriately.
+- Thresholds are not selected using test labels.
+- Test metrics are calculated correctly.
+- Results are reproducible.
+- Graphs are generated.
+- Selected model saves and loads.
+- Streamlit runs.
+- Prediction inputs match training feature order.
+- Requirements install successfully.
+- Launcher works.
+- Report matches actual results.
+- Presentation matches actual implementation.
+
+Create a final checklist and record any unresolved limitations.
+
+---
+
+# 18. HOW YOU MUST WORK
+
+Do not attempt to modify everything blindly in one operation.
+
+Follow these phases:
+
+PHASE 1: Audit existing files and produce PROJECT_AUDIT.md.
+
+PHASE 2: Present the audit, explain problems and propose a correction plan.
+
+PHASE 3: Back up existing work and fix preprocessing.
+
+PHASE 4: Correct the three existing algorithms.
+
+PHASE 5: Implement and evaluate additional feasible algorithms.
+
+PHASE 6: Produce comparison tables and graphs.
+
+PHASE 7: Select and save the best model.
+
+PHASE 8: Improve and test Streamlit.
+
+PHASE 9: Prepare report, presentation and viva material.
+
+PHASE 10: Package the application for demonstration.
+
+After every phase:
+
+- Run relevant tests.
+- Explain what changed.
+- Report what succeeded and failed.
+- List generated files.
+- Explain what I need to understand.
+- Do not proceed past a major design decision without explaining it.
+
+If a proposed method is technically incorrect, explain why and suggest a defensible alternative.
+
+If computing resources are insufficient, propose a transparent and academically defensible approach.
+
+Do not fabricate results, citations, successful tests or completed tasks.
+
+## FINAL INSTRUCTION
+
+Our priority is to produce a technically correct, academically defensible and user-friendly project that follows the already-submitted NUTECH proposal.
+
+The existing project is the starting point.
+
+First inspect it and report the audit. Do not immediately rewrite all files or start training every algorithm.
+
+Begin with PHASE 1 now.
